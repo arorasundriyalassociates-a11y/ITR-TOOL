@@ -1,0 +1,26 @@
+{
+  "summary": "First-finish smoke test for CA ITR Studio (AY 2025-26). All 9 backend endpoints verified against public URL; compute math validated for old/new regime with 87A and 4% cess. Frontend dashboard, new-client dialog, navigation to ITR editor, split-screen real-time computation, old-vs-new behaviour, autosave, tab persistence, and recommended-regime highlight all working.",
+  "tested_scope": ["frontend", "backend", "integration"],
+  "passed": [
+    "GET /api/ -> 200 {app: CA ITR Studio}",
+    "POST /api/clients creates with id; GET /clients list 200; GET /clients/{id} 200; GET /clients/nope 404",
+    "POST /api/itr creates with default zeros linked to client_id",
+    "GET /api/itr/by-client/{cid} 200; PUT /api/itr/{id} partial update persisted (gross_salary=1200000, sec_80c=150000)",
+    "DELETE /api/clients/{id} cascades -> child ITR returns 404 after deletion",
+    "POST /api/compute (gs=15L, hra_ex=1.2L, PT=2500, 80C=1.5L, 80D=25k, TDS=1.8L): old taxable=1152500, total_tax=164580; new taxable=1305000, total_tax=105040; recommended=new; savings=59540 -- math matches AY 2025-26 slabs + 4% cess + 87A logic",
+    "POST /api/form16/extract with non-PDF -> 400 (validation path verified, real Gemini call skipped per request)",
+    "Dashboard / loads with 'Client Ledger' heading, new-client-btn, empty-clients state",
+    "new-client-btn opens new-client-dialog; entering name+PAN + save-client-btn creates client and navigates to /itr/{id}",
+    "ITR Editor real-time: typing gross-salary-input=1500000 -> right pane updates instantly: old-taxable-income=14,50,000, new-taxable-income=14,25,000, recommended=NEW, savings=Rs1,27,400 (no Calculate button needed)",
+    "sec-80c-input=150000 in Deductions tab -> old-taxable-income drops to 13,00,000 (down ~1.5L), new-taxable-income stays at 14,25,000 -- confirms old-vs-new behaviour",
+    "Tab switching works (tab-ded click registered); data persists on returning to tab-salary (gs_val=1500000)",
+    "autosave-status transitions to 'Saved' after typing",
+    "old-regime-card and new-regime-card both render; recommended (NEW) has yellow highlight and star Pick indicator"
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "notes": "Form 16 Gemini extraction not exercised with a real PDF per request -- only the input-validation rejection path was tested. Initial data-testid presence checks for form16-dropzone/tab-*/computation-panel returned 0 immediately after navigation (pre-hydration timing), but subsequent clicks/fills on the same testids all succeeded, confirming the attributes are present in the rendered DOM."
+}

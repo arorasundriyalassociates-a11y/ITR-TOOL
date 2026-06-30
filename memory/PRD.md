@@ -26,13 +26,18 @@ The new tool must auto-extract Form 16, compute tax live as data is typed, and c
 - **Fonts**: Newsreader (headings, institutional feel) + IBM Plex Sans + Plex Mono (tabular numerals).
 
 ## What's Implemented (2026-06-30)
-- Client CRUD with cascading ITR deletion.
-- ITR document (salary, HP, other sources, deductions, taxes paid) with autosave (600ms debounce).
-- Form 16 PDF drag-and-drop → Gemini extraction → prefill (numeric coercion, JSON sanitization).
-- Real-time `computeTax()` for AY 2025-26: slabs, 87A rebate (12.5k old / 25k new), 4% cess, Chapter VI-A caps, SOP interest cap, std deduction.
-- Side-by-side Old vs New comparison card with "★ Pick" highlight + savings amount.
-- Detailed per-regime computation breakdown (toggle tabs).
-- Print/PDF computation sheet.
+- Client CRUD with cascading ITR deletion. **Age category** field (general / senior / super-senior).
+- ITR document (salary, HP, capital gains, other sources, deductions, taxes paid) with autosave (600ms debounce).
+- Form 16 PDF drag-and-drop → Gemini extraction → prefill. **Multi-employer**: subsequent uploads ADD to existing values; employer list rendered with remove control.
+- **26AS / AIS PDF import** → auto-aggregates TDS, interest, dividends, capital gains.
+- Real-time `computeTax()` for AY 2025-26: slabs (general / senior ₹3L / super-senior ₹5L), 87A rebate, 4% cess, Chapter VI-A caps (80TTA: ₹50k for seniors), SOP interest cap, std deduction.
+- **Marginal relief** for new regime (701k-800k) and old regime (500k-510k).
+- **Capital gains** (post 23-Jul-2024 rates): LTCG equity 112A @12.5% above ₹1.25L, STCG equity 111A @20%, LTCG other 112 @12.5%, STCG other to slab. 87A excluded from CG portion.
+- Side-by-side Old vs New comparison card with ★ Pick highlight + savings amount.
+- **ITR-1 JSON export** (income-tax portal compatible scaffold) — one-click download.
+- **WhatsApp + Email share dialog** — generates pre-formatted text summary with regime recommendation, refund amount, key figures.
+- **Deadline tracker card** on Dashboard (31 Jul filing deadline countdown).
+- Print/PDF computation sheet from the live panel.
 
 ## Prioritized Backlog
 ### P0 (next)

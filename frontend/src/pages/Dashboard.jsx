@@ -70,7 +70,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
         <Stat label="Clients" value={clients.length} icon={<Users className="w-4 h-4" />} />
         <Stat label="Assessment Year" value="2025-26" />
-        <Stat label="Mode" value="Real-time" />
+        <DeadlineCard />
       </div>
 
       <div className="section-card">

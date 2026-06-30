@@ -1,0 +1,81 @@
+{
+  "theme": "light",
+  "archetype": "Swiss & High-Contrast (Institutional Finance)",
+  "typography": {
+    "heading_font": "Newsreader",
+    "body_font": "IBM Plex Sans",
+    "font_weights": {
+      "light": 300,
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "guidelines": "Use 'Newsreader' for all Headings (H1-H4) to convey authoritative, legal, and institutional trust. Use 'IBM Plex Sans' for body text, form labels, and crucially for all numeric data and tables to ensure tabular numeral alignment. Avoid Inter, Roboto, or soft sans-serifs."
+  },
+  "colors": {
+    "primary": "#0B1D3A",
+    "secondary": "#FFC72C",
+    "background": "#F8F9FA",
+    "surface": "#FFFFFF",
+    "text": {
+      "primary": "#0F172A",
+      "secondary": "#475569",
+      "inverse": "#FFFFFF",
+      "highlight": "#1E293B"
+    },
+    "status": {
+      "success": "#166534",
+      "error": "#991B1B",
+      "recommended": "#FFC72C",
+      "recommended_bg": "#FEF9C3"
+    },
+    "borders": "#E2E8F0"
+  },
+  "layout_and_spacing": {
+    "grid_system": "The Commander & Inspector Grid (Split-Screen Architecture)",
+    "spacing_scale": "Use generous padding (p-6, p-8) for form containers to reduce cognitive load, but tight density (py-1, px-2) for computation tables.",
+    "core_layout": "Split-Screen Architecture. Left pane (flex-grow or col-span-8) for Form 16 upload and income/deduction data entry tabs. Right pane (fixed w-96 or col-span-4) as a sticky sidebar for live tax computation and Old vs New regime comparison.",
+    "container_padding": "p-6 for main sections",
+    "radius": "rounded-sm (max 4px) to maintain a sharp, professional tool look. Avoid heavily rounded corners."
+  },
+  "components": {
+    "buttons": "Square or slightly rounded edges (rounded-sm). Primary CTA in ICAI Yellow (#FFC72C) with dark text. Secondary/Ghost in ICAI Navy (#0B1D3A).",
+    "cards": "Cardless or flat surface with 1px solid border (#E2E8F0). No heavy drop shadows; use clean lines. Background #FFFFFF.",
+    "forms": "Left-aligned labels. Use Shadcn Inputs and Selects. Drag-and-drop zone for Form 16 PDF upload prominently at the top of the form section. Dense layout for numeric inputs.",
+    "tables": "Strictly ruled lines (border-b). Right-aligned numerics. Dense padding for computation tables in the right panel. Use font-mono or tabular-nums for numbers.",
+    "tabs": "Used in the left pane to switch between Salary, House Property, Other Sources, and Deductions. Use sharp underline style."
+  },
+  "interactive_and_motion": {
+    "hover_states": "Buttons must have a clear hover state (darker shade or slight opacity drop).",
+    "transitions": "Instant or very fast (150ms) transitions for real-time calculation feel.",
+    "real_time_feedback": "When data is entered on the left, the corresponding calculated value on the right should flash slightly (e.g., brief pale yellow background) to confirm live update.",
+    "accessibility": "All interactive elements, inputs, and calculated numeric outputs MUST have data-testid attributes (e.g., data-testid='upload-form16-btn', data-testid='taxable-income-value')."
+  },
+  "media": {
+    "images": [
+      {
+        "url": "https://images.unsplash.com/photo-1776875097847-49bd9bcf1eca?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NjZ8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMGZpbmFuY2lhbCUyMGNoYXJ0JTIwbmF2eXxlbnwwfHx8fDE3ODIzOTQ0NzZ8MA&ixlib=rb-4.1.0&q=85",
+        "category": "background",
+        "description": "Dark blue abstract financial background, useful for the login screen or top header banner."
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1520607162513-77705c0f0d4a",
+        "category": "hero",
+        "description": "Professional accountant desk, can be used for landing/marketing page if needed."
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Build a real-time split-screen dashboard layout. Use Flexbox or Grid. Left side (approx 65%) for Data Entry, Right side (approx 35%) for sticky Live Computation.",
+    "Enforce the ICAI color palette (Navy Blue #0B1D3A and Yellow #FFC72C). Never use purple, teal, or violet.",
+    "Use 'Newsreader' font for headings, 'IBM Plex Sans' for body and all data/numbers (configure via Google Fonts or standard imports).",
+    "Implement a Drag and Drop zone for Form 16 PDF at the top of the data entry pane. Display a dummy extraction state.",
+    "Create a Comparison Card in the Right Pane showing Old vs New regime taxes side-by-side, explicitly highlighting the 'Recommended' one with the yellow accent and showing the savings amount.",
+    "Ensure all data fields in the left pane trigger immediate state updates reflected in the right pane without any loading spinners.",
+    "Format tables like professional CA computation sheets: tabular numerals, right-aligned amounts, clear hierarchical indentation, and borders.",
+    "Apply 'data-testid' to EVERY input, button, and calculated value for testing.",
+    "Use Shadcn UI for Tabs, Inputs, and structure, but strip out rounded/soft SaaS looks in favor of crisp, bordered 'Control Room' styling.",
+    "Include sections/tabs in the left pane for: Salary, House Property, Other Sources, and Deductions (80C, 80D, etc.)."
+  ]
+}

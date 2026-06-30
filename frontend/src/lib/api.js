@@ -22,3 +22,14 @@ export const extractForm16 = (file) => {
     headers: { 'Content-Type': 'multipart/form-data' }
   }).then(r => r.data);
 };
+
+export const extractAIS = (file) => {
+  const fd = new FormData();
+  fd.append('file', file);
+  return api.post('/ais/extract', fd, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  }).then(r => r.data);
+};
+
+export const exportITRJson = (id) => api.get(`/itr/${id}/export-json`).then(r => r.data);
+export const getShareSummary = (id) => api.get(`/itr/${id}/share-summary`).then(r => r.data);

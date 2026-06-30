@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Plus, Trash2, FileText, Users } from 'lucide-react';
+import { Plus, Trash2, FileText, Users, Calendar } from 'lucide-react';
 import { listClients, createClient, deleteClient, createITR, listITRsByClient } from '../lib/api';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '../components/ui/dialog';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Button } from '../components/ui/button';
 import { toast } from 'sonner';
+import { daysToDeadline } from '../lib/taxCompute';
 
 export default function Dashboard() {
   const nav = useNavigate();
   const [clients, setClients] = useState([]);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: '', pan: '', email: '', phone: '', assessment_year: '2025-26' });
+  const [form, setForm] = useState({ name: '', pan: '', email: '', phone: '', assessment_year: '2025-26', age_category: 'general' });
   const [loading, setLoading] = useState(false);
 
   const refresh = async () => {
@@ -120,6 +121,23 @@ export default function Dashboard() {
                 <Input data-testid="client-phone-input" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} />
               </div>
             </div>
+            <div>
+              <Label>Age Category</Label>
+              <div className="flex gap-2 mt-1">
+                {[
+                  { v:'general', l:'< 60 yrs' },
+                  { v:'senior', l:'Senior 60-79' },
+                  { v:'super_senior', l:'Super Senior 80+' },
+                ].map(opt => (
+                  <button key={opt.v} type="button"
+                    data-testid={`age-cat-${opt.v}`}
+                    onClick={() => setForm({...form, age_category: opt.v})}
+                    className={`px-3 py-1.5 text-xs border rounded-sm ${form.age_category === opt.v ? 'bg-[#0B1D3A] text-white border-[#0B1D3A]' : 'border-[#E2E8F0] text-[#475569]'}`}>
+                    {opt.l}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)} data-testid="cancel-client-btn">Cancel</Button>
@@ -139,6 +157,24 @@ const Stat = ({ label, value, icon }) => (
     <div className="mt-2 num text-3xl text-[#0B1D3A]" style={{fontFamily:'Newsreader'}}>{value}</div>
   </div>
 );
+
+const DeadlineCard = () => {
+  const days = daysToDeadline('2025-07-31');
+  const isPast = days < 0;
+  return (
+    <div className="section-card p-5 border-l-4 border-l-[#FFC72C]" data-testid="deadline-card">
+      <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-[#475569]">
+        <Calendar className="w-4 h-4" /> ITR Filing Deadline (Non-Audit)
+      </div>
+      <div className="mt-2 flex items-baseline gap-2">
+        <div className="num text-3xl text-[#0B1D3A]" style={{fontFamily:'Newsreader'}}>
+          {isPast ? `${Math.abs(days)}d ago` : `${days}d left`}
+        </div>
+        <div className="text-xs text-[#475569]">31 Jul 2025</div>
+      </div>
+    </div>
+  );
+};
 
 const ClientRow = ({ client, onDelete }) => {
   const [itrs, setItrs] = useState([]);

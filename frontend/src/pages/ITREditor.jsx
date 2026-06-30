@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ChevronLeft, Upload, Loader2, CheckCircle2, FileText } from 'lucide-react';
-import { getITR, updateITR, getClient, extractForm16 } from '../lib/api';
+import { ChevronLeft, Upload, Loader2, CheckCircle2, Share2, Download } from 'lucide-react';
+import { getITR, updateITR, getClient, extractForm16, exportITRJson } from '../lib/api';
 import { computeTax } from '../lib/taxCompute';
 import { toast } from 'sonner';
 import { ComputationPanel } from '../components/ComputationPanel';
@@ -10,10 +10,14 @@ import { HousePropertyTab } from '../components/tabs/HousePropertyTab';
 import { OtherSourcesTab } from '../components/tabs/OtherSourcesTab';
 import { DeductionsTab } from '../components/tabs/DeductionsTab';
 import { TaxesPaidTab } from '../components/tabs/TaxesPaidTab';
+import { CapitalGainsTab } from '../components/tabs/CapitalGainsTab';
+import { ShareDialog } from '../components/ShareDialog';
+import { Button } from '../components/ui/button';
 
 const TABS = [
   { key: 'salary', label: 'Salary' },
   { key: 'hp', label: 'House Property' },
+  { key: 'cg', label: 'Capital Gains' },
   { key: 'other', label: 'Other Sources' },
   { key: 'ded', label: 'Deductions' },
   { key: 'taxes', label: 'Taxes Paid' },
@@ -30,6 +34,7 @@ export default function ITREditor() {
   const [extracted, setExtracted] = useState(false);
   const fileRef = useRef(null);
   const saveTimer = useRef(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -56,7 +61,22 @@ export default function ITREditor() {
     });
   }, [id]);
 
-  const computation = useMemo(() => data ? computeTax(data) : null, [data]);
+  const computation = useMemo(() => data ? computeTax(data, client?.age_category || 'general') : null, [data, client]);
+
+  const downloadJson = async () => {
+    try {
+      const j = await exportITRJson(id);
+      const blob = new Blob([JSON.stringify(j, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `ITR-1_${client?.pan || 'export'}_AY${data?.assessment_year || '2025-26'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success('ITR-1 JSON downloaded');
+    } catch {
+      toast.error('Export failed');
+    }
+  };
 
   const handleFile = async (file) => {
     if (!file) return;
@@ -65,27 +85,32 @@ export default function ITREditor() {
     try {
       const res = await extractForm16(file);
       const e = res.data || {};
+      // ADD to existing values (multi-employer aggregation)
+      const add = (k) => (data[k] || 0) + (e[k] || 0);
+      const empList = Array.isArray(data.employers) ? [...data.employers] : [];
+      if (e.employer_name) empList.push({ name: e.employer_name, gross_salary: e.gross_salary || 0, tds: e.tds_salary || 0 });
       const patch = {
         employer_name: e.employer_name || data.employer_name,
-        gross_salary: e.gross_salary || 0,
-        basic_salary: e.basic_salary || 0,
-        hra_received: e.hra_received || 0,
-        hra_exempt: e.hra_exempt || 0,
-        lta_exempt: e.lta_exempt || 0,
-        other_allowances: e.other_allowances || 0,
-        perquisites: e.perquisites || 0,
-        professional_tax: e.professional_tax || 0,
-        sec_80c: e.sec_80c || 0,
-        sec_80d: e.sec_80d || 0,
-        sec_80ccd_1b: e.sec_80ccd_1b || 0,
-        sec_80g: e.sec_80g || 0,
-        sec_80tta: e.sec_80tta || 0,
-        sec_80e: e.sec_80e || 0,
-        tds_salary: e.tds_salary || 0,
+        employers: empList,
+        gross_salary: add('gross_salary'),
+        basic_salary: add('basic_salary'),
+        hra_received: add('hra_received'),
+        hra_exempt: add('hra_exempt'),
+        lta_exempt: add('lta_exempt'),
+        other_allowances: add('other_allowances'),
+        perquisites: add('perquisites'),
+        professional_tax: add('professional_tax'),
+        sec_80c: add('sec_80c'),
+        sec_80d: add('sec_80d'),
+        sec_80ccd_1b: add('sec_80ccd_1b'),
+        sec_80g: add('sec_80g'),
+        sec_80tta: add('sec_80tta'),
+        sec_80e: add('sec_80e'),
+        tds_salary: add('tds_salary'),
       };
       onChange(patch);
       setExtracted(true);
-      toast.success('Form 16 extracted — figures pre-filled');
+      toast.success(`Form 16 imported${empList.length > 1 ? ` (employer ${empList.length} added)` : ''}`);
     } catch (err) {
       const msg = err?.response?.data?.detail || 'Extraction failed';
       toast.error(msg);
@@ -116,6 +141,14 @@ export default function ITREditor() {
           <span className={`flex items-center gap-1 ${saving ? 'text-[#0B1D3A]' : 'text-[#166534]'}`} data-testid="autosave-status">
             {saving ? <><Loader2 className="w-3 h-3 animate-spin" /> Saving…</> : <><CheckCircle2 className="w-3 h-3" /> Saved</>}
           </span>
+          <Button onClick={downloadJson} data-testid="export-json-btn"
+            variant="outline" className="h-8 rounded-sm border-[#0B1D3A] text-[#0B1D3A]">
+            <Download className="w-3 h-3 mr-1" /> ITR-1 JSON
+          </Button>
+          <Button onClick={() => setShareOpen(true)} data-testid="share-btn"
+            className="bg-[#FFC72C] hover:bg-[#F0B41A] text-[#0B1D3A] h-8 rounded-sm font-semibold">
+            <Share2 className="w-3 h-3 mr-1" /> Share
+          </Button>
         </div>
       </div>
 
@@ -164,6 +197,7 @@ export default function ITREditor() {
             <div className="p-6">
               {tab === 'salary' && <SalaryTab data={data} onChange={onChange} />}
               {tab === 'hp' && <HousePropertyTab data={data} onChange={onChange} />}
+              {tab === 'cg' && <CapitalGainsTab data={data} onChange={onChange} />}
               {tab === 'other' && <OtherSourcesTab data={data} onChange={onChange} />}
               {tab === 'ded' && <DeductionsTab data={data} onChange={onChange} />}
               {tab === 'taxes' && <TaxesPaidTab data={data} onChange={onChange} />}
@@ -178,6 +212,7 @@ export default function ITREditor() {
           </div>
         </aside>
       </div>
+      <ShareDialog open={shareOpen} onOpenChange={setShareOpen} itrId={id} />
     </div>
   );
 }

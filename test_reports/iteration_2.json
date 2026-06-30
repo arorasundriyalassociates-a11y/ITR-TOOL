@@ -1,0 +1,34 @@
+{
+  "summary": "Iteration 2 (Phase 2) testing: All 8 backend feature checks pass (v1.1, senior/super-senior slabs, marginal relief, CG special tax in both regimes, AIS PDF rejection, ITR-1 JSON export with PAN, share-summary). 14/15 frontend checks pass. Only blocker: DeadlineCard component is defined in Dashboard.jsx but never rendered in the JSX tree, so data-testid='deadline-card' is missing on the page.",
+  "tested_scope": ["frontend", "backend", "integration"],
+  "passed": [
+    "GET /api/ returns {app:'CA ITR Studio', version:'1.1'}",
+    "POST /api/clients accepts age_category='senior'; GET /api/clients/{id} returns it",
+    "POST /api/compute (senior, gross=15L, ltcg=2L, stcg=50k): cg_special_tax=19375 in BOTH old and new; recommended='new', savings=56940; old base_tax (175125) < general (177625) confirming 3L exemption",
+    "POST /api/compute (super_senior gross=15L): old base_tax=145750 < general 158250, confirming 5L exemption",
+    "Marginal relief: gross=780000, general -> new.taxable_income=705000, new.tax_after_rebate=5000 (capped to taxable-700000)",
+    "POST /api/ais/extract with .txt returns 400 'Please upload a PDF file'",
+    "GET /api/itr/{id}/export-json: ITR.ITR1 contains PersonalInfo, FilingStatus, ITR1_IncomeDeductions, ITR1_TaxComputation, TaxPaid, Refund, Verification; PAN=ABCDE1234F propagated",
+    "GET /api/itr/{id}/share-summary returns {text, client_email, client_phone, client_name}; text contains 'Recommended Regime'",
+    "FRONTEND: age-cat-general/senior/super_senior testids present in New Client dialog; senior click toggles selected state (bg-[#0B1D3A] text-white)",
+    "FRONTEND ITR Editor: export-json-btn, share-btn, tab-cg testids present",
+    "FRONTEND Capital Gains tab: ltcg-equity-input=300000 -> body contains '21,875' in computation panel (special tax reflects in both regimes)",
+    "FRONTEND Share dialog: share-dialog, share-text, share-copy-btn, share-email-btn, share-whatsapp-btn all present; share-text textarea contains 'Recommended Regime'",
+    "FRONTEND Taxes Paid tab: ais-dropzone present",
+    "FRONTEND Live computation: gross-salary-input=1000000 -> old-taxable-income=9,50,000 and new-taxable-income=9,25,000 update instantly without any Calculate button"
+  ],
+  "failed": [
+    {
+      "area": "Frontend / Dashboard",
+      "issue": "DeadlineCard component is defined in /app/frontend/src/pages/Dashboard.jsx (lines 161-177) with data-testid='deadline-card', but it is NEVER rendered in the component's JSX tree (grep '<DeadlineCard' returns 0 matches). Result: data-testid='deadline-card' does not exist on the page.",
+      "evidence": "Playwright: page.locator('[data-testid=\"deadline-card\"]').count() == 0 on '/'. Code grep: grep -c '<DeadlineCard' Dashboard.jsx => 0.",
+      "priority": "HIGH"
+    }
+  ],
+  "action_items": [
+    "Render <DeadlineCard /> inside Dashboard.jsx (e.g., add it to the stats grid at line ~70 alongside the three <Stat /> cards, or add a separate row above the Clients table)."
+  ],
+  "success_rate": {"backend": "100%", "frontend": "93%"},
+  "retest_needed": true,
+  "full_testing_deferred": true
+}

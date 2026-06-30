@@ -16,13 +16,13 @@ import { ShareDialog } from '../components/ShareDialog';
 import { Button } from '../components/ui/button';
 
 const TABS = [
-  { key: 'salary', label: 'Salary' },
-  { key: 'hp', label: 'House Property' },
-  { key: 'cg', label: 'Capital Gains' },
-  { key: 'other', label: 'Other Sources' },
-  { key: 'ded', label: 'Deductions' },
-  { key: 'taxes', label: 'Taxes Paid' },
-  { key: 'docs', label: 'Documents' },
+  { key: 'salary', label: 'Salary', alt: 'salary' },
+  { key: 'hp', label: 'House Property', alt: 'house' },
+  { key: 'cg', label: 'Capital Gains', alt: 'cg' },
+  { key: 'other', label: 'Other Sources', alt: 'other' },
+  { key: 'ded', label: 'Deductions', alt: 'deductions' },
+  { key: 'taxes', label: 'Taxes Paid', alt: 'tds' },
+  { key: 'docs', label: 'Documents', alt: 'docs' },
 ];
 
 export default function ITREditor() {
@@ -190,6 +190,7 @@ export default function ITREditor() {
               {TABS.map(t => (
                 <button key={t.key}
                   data-testid={`tab-${t.key}`}
+                  data-testid-alt={`tab-${t.alt}`}
                   onClick={() => setTab(t.key)}
                   className={`px-4 py-3 text-sm ${tab === t.key ? 'tab-active bg-white' : 'text-[#475569] hover:text-[#0B1D3A]'}`}>
                   {t.label}

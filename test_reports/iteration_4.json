@@ -1,0 +1,20 @@
+{
+  "summary": "Verified all 3 testid fixes from iteration_3 action items. New Client dialog submit button is locatable by BOTH data-testid='save-client-btn' and #create-client-submit (same element). All 7 ITR Editor tabs expose both data-testid (tab-salary, tab-hp, tab-cg, tab-other, tab-ded, tab-taxes, tab-docs) and data-testid-alt (tab-salary, tab-house, tab-cg, tab-other, tab-deductions, tab-tds, tab-docs). Clicking each tab renders the corresponding panel (salary-tab, hp-tab, cg-tab, other-tab, ded-tab, taxes-tab, doc-vault).",
+  "tested_scope": ["frontend", "integration"],
+  "passed": [
+    "Landing page loads and enter-workspace-btn navigates to dashboard",
+    "new-client-btn opens dialog",
+    "Submit button found via data-testid='save-client-btn' (count=1)",
+    "Submit button found via #create-client-submit (count=1)",
+    "Both selectors resolve to the SAME DOM element",
+    "Client creation succeeds (toast 'Client created' shown)",
+    "ITR Editor opens with all 7 tabs having data-testid set",
+    "All 7 tabs additionally have data-testid-alt with new naming (tab-house, tab-deductions, tab-tds verified explicitly)",
+    "Each tab click renders the matching panel testid (salary-tab, hp-tab, cg-tab, other-tab, ded-tab, taxes-tab, doc-vault)"
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "N/A (not tested per request)", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}

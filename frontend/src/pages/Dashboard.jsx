@@ -141,7 +141,7 @@ export default function Dashboard() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)} data-testid="cancel-client-btn">Cancel</Button>
-            <Button onClick={onCreate} disabled={loading} className="bg-[#0B1D3A] text-white hover:bg-[#15315E]" data-testid="save-client-btn">
+            <Button onClick={onCreate} disabled={loading} className="bg-[#0B1D3A] text-white hover:bg-[#15315E]" data-testid="save-client-btn" id="create-client-submit">
               {loading ? 'Creating…' : 'Create & Open ITR'}
             </Button>
           </DialogFooter>

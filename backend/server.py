@@ -1,4 +1,5 @@
-from fastapi import FastAPI, APIRouter, UploadFile, File, HTTPException
+from fastapi import FastAPI, APIRouter, UploadFile, File, HTTPException, Form
+from fastapi.responses import FileResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -661,7 +662,67 @@ async def share_summary(itr_id: str):
 
 @api_router.get("/")
 async def root():
-    return {"app": "CA ITR Studio", "version": "1.1"}
+    return {"app": "Taxperience ITR Studio", "version": "1.3"}
+
+
+# ---------- Client Documents ----------
+UPLOAD_ROOT = ROOT_DIR / "uploads"
+UPLOAD_ROOT.mkdir(exist_ok=True)
+DOC_CATEGORIES = ["pan", "aadhaar", "form16", "form16a", "ais", "bank_statement", "investment_proof", "rent_receipt", "other"]
+
+
+@api_router.post("/documents/upload")
+async def upload_document(client_id: str = Form(...), category: str = Form(...), file: UploadFile = File(...)):
+    if category not in DOC_CATEGORIES:
+        raise HTTPException(status_code=400, detail=f"Invalid category. Allowed: {DOC_CATEGORIES}")
+    safe_name = re.sub(r"[^A-Za-z0-9._-]", "_", file.filename or "file")
+    doc_id = str(uuid.uuid4())
+    folder = UPLOAD_ROOT / client_id / category
+    folder.mkdir(parents=True, exist_ok=True)
+    dest = folder / f"{doc_id}__{safe_name}"
+    contents = await file.read()
+    dest.write_bytes(contents)
+    doc = {
+        "id": doc_id, "client_id": client_id, "category": category,
+        "filename": safe_name, "size": len(contents),
+        "path": str(dest.relative_to(UPLOAD_ROOT)),
+        "uploaded_at": datetime.now(timezone.utc).isoformat(),
+    }
+    await db.documents.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+@api_router.get("/documents/by-client/{client_id}")
+async def list_documents(client_id: str):
+    rows = await db.documents.find({"client_id": client_id}, {"_id": 0}).sort("uploaded_at", -1).to_list(500)
+    return rows
+
+
+@api_router.get("/documents/{doc_id}/download")
+async def download_document(doc_id: str):
+    doc = await db.documents.find_one({"id": doc_id}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Document not found")
+    full = UPLOAD_ROOT / doc["path"]
+    if not full.exists():
+        raise HTTPException(status_code=404, detail="File missing on disk")
+    return FileResponse(str(full), filename=doc["filename"])
+
+
+@api_router.delete("/documents/{doc_id}")
+async def delete_document(doc_id: str):
+    doc = await db.documents.find_one({"id": doc_id}, {"_id": 0})
+    if not doc:
+        return {"ok": True}
+    full = UPLOAD_ROOT / doc["path"]
+    try:
+        if full.exists():
+            full.unlink()
+    except Exception:
+        pass
+    await db.documents.delete_one({"id": doc_id})
+    return {"ok": True}
 
 
 app.include_router(api_router)

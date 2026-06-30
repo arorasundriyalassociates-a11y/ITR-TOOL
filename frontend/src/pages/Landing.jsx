@@ -23,12 +23,20 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#0F172A]" data-testid="landing-page">
       {/* HERO */}
-      <section className="bg-[#0B1D3A] text-white relative overflow-hidden">
+      <section className="bg-[#0F4C4F] text-white relative overflow-hidden">
         <div className="absolute inset-0 opacity-10" style={{
-          backgroundImage: 'radial-gradient(circle at 30% 20%, #FFC72C 0, transparent 50%), radial-gradient(circle at 80% 60%, #15315E 0, transparent 50%)',
+          backgroundImage: 'radial-gradient(circle at 30% 20%, #FFC72C 0, transparent 50%), radial-gradient(circle at 80% 60%, #0A3537 0, transparent 50%)',
         }} />
-        <div className="relative max-w-[1400px] mx-auto px-6 pt-14 pb-20 grid lg:grid-cols-12 gap-10 items-center">
+        <div className="relative max-w-[1400px] mx-auto px-6 pt-10 pb-20 grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-7">
+            <div className="flex items-center gap-3 mb-6">
+              <img src="https://customer-assets.emergentagent.com/job_regime-compare-tool/artifacts/myq7luok_Taxpereince%20Logo.jpeg"
+                   alt="Taxperience" className="w-12 h-12 rounded-full bg-white" data-testid="brand-logo" />
+              <div>
+                <div className="text-sm font-semibold tracking-wide" style={{fontFamily:'Newsreader'}}>Taxperience</div>
+                <div className="text-[10px] tracking-[0.25em] uppercase text-[#FFC72C]">Decoding Complexity</div>
+              </div>
+            </div>
             <div className="inline-flex items-center gap-2 bg-white/10 border border-white/20 px-3 py-1 text-[11px] tracking-[0.2em] uppercase text-[#FFC72C]">
               <Sparkles className="w-3 h-3" /> Built by a CA, for CAs
             </div>
@@ -143,7 +151,7 @@ export default function Landing() {
       </section>
 
       {/* TRUST BAR */}
-      <section className="bg-[#0B1D3A] text-white">
+      <section className="bg-[#0F4C4F] text-white">
         <div className="max-w-[1400px] mx-auto px-6 py-14 grid md:grid-cols-3 gap-8">
           <div className="flex items-start gap-3">
             <ShieldCheck className="w-6 h-6 text-[#FFC72C] flex-shrink-0 mt-1" />

@@ -11,6 +11,7 @@ import { OtherSourcesTab } from '../components/tabs/OtherSourcesTab';
 import { DeductionsTab } from '../components/tabs/DeductionsTab';
 import { TaxesPaidTab } from '../components/tabs/TaxesPaidTab';
 import { CapitalGainsTab } from '../components/tabs/CapitalGainsTab';
+import { DocumentVault } from '../components/DocumentVault';
 import { ShareDialog } from '../components/ShareDialog';
 import { Button } from '../components/ui/button';
 
@@ -21,6 +22,7 @@ const TABS = [
   { key: 'other', label: 'Other Sources' },
   { key: 'ded', label: 'Deductions' },
   { key: 'taxes', label: 'Taxes Paid' },
+  { key: 'docs', label: 'Documents' },
 ];
 
 export default function ITREditor() {
@@ -201,6 +203,7 @@ export default function ITREditor() {
               {tab === 'other' && <OtherSourcesTab data={data} onChange={onChange} />}
               {tab === 'ded' && <DeductionsTab data={data} onChange={onChange} />}
               {tab === 'taxes' && <TaxesPaidTab data={data} onChange={onChange} />}
+              {tab === 'docs' && <DocumentVault clientId={data.client_id} />}
             </div>
           </div>
         </div>

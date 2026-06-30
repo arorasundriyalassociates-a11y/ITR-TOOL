@@ -1,6 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
 import { FileText, LayoutDashboard } from 'lucide-react';
 
+const LOGO_URL = "https://customer-assets.emergentagent.com/job_regime-compare-tool/artifacts/myq7luok_Taxpereince%20Logo.jpeg";
+
 export const Header = () => {
   const loc = useLocation();
   return (
@@ -8,10 +10,10 @@ export const Header = () => {
       <div className="icai-stripe" />
       <div className="max-w-[1400px] mx-auto px-6 py-3 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-3" data-testid="header-logo">
-          <div className="w-9 h-9 bg-[#FFC72C] text-[#0B1D3A] grid place-items-center font-bold" style={{fontFamily:'Newsreader'}}>CA</div>
+          <img src={LOGO_URL} alt="Taxperience" className="w-10 h-10 rounded-full bg-white object-cover" />
           <div>
-            <div className="text-lg" style={{fontFamily:'Newsreader', fontWeight:600}}>ITR Studio</div>
-            <div className="text-[10px] tracking-[0.2em] text-[#FFC72C] uppercase">For Chartered Accountants</div>
+            <div className="text-lg leading-tight" style={{fontFamily:'Newsreader', fontWeight:600}}>Taxperience · ITR Studio</div>
+            <div className="text-[10px] tracking-[0.2em] text-[#FFC72C] uppercase">Decoding Complexity</div>
           </div>
         </Link>
         <nav className="flex items-center gap-1 text-sm">

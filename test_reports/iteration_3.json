@@ -1,0 +1,40 @@
+{
+  "summary": "Full v1.3 regression executed. Backend (root, client CRUD, ITR CRUD, compute with senior/super-senior slabs, CG LTCG/STCG, marginal relief, PDF reject 400, ITR-1 JSON export, share summary, document vault upload/list/download/delete) all working correctly. Frontend landing, navigation to /app, dashboard with deadline-card, new-client dialog with age categories, ITR editor with document vault (9/9 categories present), and live computation all working. A few testid naming gaps noted (non-blocking).",
+  "tested_scope": ["backend", "frontend", "integration"],
+  "passed": [
+    "GET /api/ returns {app:'Taxperience ITR Studio', version:'1.3'}",
+    "Client CRUD with age_category (senior verified)",
+    "ITR create/update (PUT partial data) works",
+    "POST /api/compute - senior 3L exemption verified (gross 600K -> old tax 20,800)",
+    "POST /api/compute - super_senior 5L exemption verified (gross 600K -> old tax 10,400)",
+    "POST /api/compute - LTCG eq @12.5% above 1.25L + STCG eq @20% verified (225K LTCG + 100K STCG -> 32,500 special tax)",
+    "Marginal relief new regime 750K case verified (after rebate path zero)",
+    "POST /api/form16/extract and /api/ais/extract reject non-PDF with 400",
+    "GET /api/itr/{id}/export-json returns ITR-1 schema with PersonalInfo, FilingStatus, ITR1_IncomeDeductions, ITR1_TaxComputation, TaxPaid, Refund, Verification",
+    "GET /api/itr/{id}/share-summary returns text with 'Recommended Regime' + client_email/phone/name",
+    "POST /api/documents/upload returns {id, client_id, category, filename, size, path, uploaded_at}",
+    "Invalid category rejected with 400",
+    "GET /api/documents/by-client/{id} lists docs",
+    "GET /api/documents/{id}/download returns 200 with content-disposition: attachment; filename",
+    "DELETE /api/documents/{id} removes record and file from disk",
+    "Landing page: demo-card, all feature-0..7, enter-workspace/see-features/footer-enter buttons, 'Decoding Complexity' tagline visible",
+    "Landing page does NOT show header-logo (immersive)",
+    "Clicking enter-workspace-btn navigates to /app and shows deadline-card + header-logo",
+    "New Client dialog has age-cat-general/senior/super_senior buttons; client creation navigates to /itr/{id}",
+    "ITR editor Documents tab shows doc-vault and ALL 9 doc-cat-* cards with upload-{cat}-btn (9/9)",
+    "Live computation works: gross 1,200,000 -> old taxable 11,50,000, new taxable 11,25,000, recommended=new, save ₹89,700"
+  ],
+  "failed": [
+    {"area": "frontend testid", "issue": "Landing headline text 'ITRs filed at the speed of thought' not found via text locator (likely split across spans or different wording rendered)", "evidence": "page.locator(text=...).count()==0 while tagline 'Decoding Complexity' was found", "priority": "LOW"},
+    {"area": "frontend testid", "issue": "ITR Editor tabs tab-house, tab-deductions, tab-tds testids not present (tabs render visually as 'House Property', 'Deductions', 'Taxes Paid'). Spec required testids 'tab-salary' through 'tab-docs' for all 7 tabs.", "evidence": "is_visible returned False for those three; tab-salary/other/cg/docs all True", "priority": "MEDIUM"},
+    {"area": "frontend testid", "issue": "New Client dialog submit button missing data-testid='create-client-submit'. Worked only via button text fallback.", "evidence": "Timeout waiting on selector; button:has-text('Create & Open ITR') worked", "priority": "MEDIUM"}
+  ],
+  "action_items": [
+    "Add data-testid='tab-house', 'tab-deductions', 'tab-tds' to corresponding ITR editor tabs in ITREditor.jsx",
+    "Add data-testid='create-client-submit' to the submit button in the New Client dialog",
+    "Verify Landing headline copy matches spec ('ITRs filed at the speed of thought') or update spec; minor"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "~90% (3 missing testids, all core flows functional)"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}

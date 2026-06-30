@@ -15,8 +15,8 @@ export const Header = () => {
           </div>
         </Link>
         <nav className="flex items-center gap-1 text-sm">
-          <Link to="/" data-testid="nav-dashboard"
-            className={`px-3 py-2 flex items-center gap-2 ${loc.pathname === '/' ? 'text-[#FFC72C]' : 'text-white/80 hover:text-white'}`}>
+          <Link to="/app" data-testid="nav-dashboard"
+            className={`px-3 py-2 flex items-center gap-2 ${loc.pathname === '/app' ? 'text-[#FFC72C]' : 'text-white/80 hover:text-white'}`}>
             <LayoutDashboard className="w-4 h-4" /> Dashboard
           </Link>
           <a href="#" className="px-3 py-2 text-white/60 cursor-not-allowed flex items-center gap-2">

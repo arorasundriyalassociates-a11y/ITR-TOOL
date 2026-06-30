@@ -127,7 +127,7 @@ export default function ITREditor() {
     <div className="max-w-[1500px] mx-auto px-6 py-6" data-testid="itr-editor">
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-3">
-          <Link to="/" className="text-[#475569] hover:text-[#0B1D3A] flex items-center gap-1 text-sm" data-testid="back-to-dashboard">
+          <Link to="/app" className="text-[#475569] hover:text-[#0B1D3A] flex items-center gap-1 text-sm" data-testid="back-to-dashboard">
             <ChevronLeft className="w-4 h-4" /> Dashboard
           </Link>
           <span className="text-[#CBD5E1]">/</span>
